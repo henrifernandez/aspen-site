@@ -170,6 +170,8 @@
   function mostrarPronto() {
     form.hidden = true; pronto.hidden = false; status.textContent = '';
     try { pronto.focus({ preventScroll: true }); } catch (e) { pronto.focus(); }
+    /* o formulario some e a pagina encolhe: sem isto a confirmacao pode ficar acima da tela no celular */
+    pronto.scrollIntoView({ block: 'center' });
   }
   function falhou(texto) {
     status.textContent = texto; status.classList.add('lista__status--erro');

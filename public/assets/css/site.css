@@ -326,6 +326,7 @@ html[data-modo="publicado"] .slot[data-vazio] { display: none !important; }
 .lista__visto { color: var(--c-petroleo); }
 .lista__pronto-titulo { font-weight: 700; font-size: 1.25rem; color: var(--c-petroleo); }
 .lista__pronto a { color: var(--c-petroleo); font-weight: 600; text-underline-offset: 2px; }
+.lista__pronto .lista__partilhar { color: #FBEFC9; align-self: stretch; }
 @keyframes lista-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lista__pronto { animation: none; } }
 .lista__consentimento { color: var(--c-texto-suave); max-width: 62ch; }
