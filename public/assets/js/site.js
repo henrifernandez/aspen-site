@@ -155,7 +155,7 @@
   var erroAceites = doc.getElementById('lista-erro-aceites');
   var botao = form.querySelector('button[type="submit"]');
   var rotuloBotao = botao.textContent;
-  var caixas = ['aviso', 'maior', 'transferencia', 'privacidade'].map(function (n) { return form.elements[n]; });
+  var caixas = ['aviso', 'maior'].map(function (n) { return form.elements[n]; });
   var MSG_OK = 'Cadastro confirmado. Você está na lista de espera.';
 
   function limparErros() {
@@ -224,7 +224,7 @@
     if (!email) { erroNo(erroEmail, campoEmail, 'Digite o seu e-mail.'); ok = false; primeiro = campoEmail; }
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erroNo(erroEmail, campoEmail, 'Confira o e-mail: ele precisa ter o formato nome@exemplo.com.'); ok = false; primeiro = campoEmail; }
     if (!caixas.every(function (c) { return c.checked; })) {
-      erroNo(erroAceites, null, 'Marque as quatro confirmações para entrar na lista.'); ok = false;
+      erroNo(erroAceites, null, 'Marque as duas confirmações para entrar na lista.'); ok = false;
       if (!primeiro) primeiro = caixas.filter(function (c) { return !c.checked; })[0];
     }
     if (primeiro) primeiro.focus();
@@ -249,7 +249,7 @@
     var controle = window.AbortController ? new AbortController() : null;
     var prazo = setTimeout(function () { if (controle) controle.abort(); }, 15000);
     var dados = {
-      email: campoEmail.value.trim(), aviso: caixas[0].checked, maior: caixas[1].checked, transferencia: caixas[2].checked, privacidade: caixas[3].checked,
+      email: campoEmail.value.trim(), aviso: caixas[0].checked, maior: caixas[1].checked,
       site: form.elements.site.value, turnstile: codigoRobo || undefined
     };
     fetch(form.getAttribute('action'), {
@@ -284,6 +284,6 @@
   try {
     var resultado = new URLSearchParams(location.search).get('lista');
     if (resultado === 'ok') mostrarPronto();
-    else if (resultado === 'erro') falhou('Não deu para registrar. Confira o e-mail e as quatro confirmações, ou escreva para aspencorp0@gmail.com.');
+    else if (resultado === 'erro') falhou('Não deu para registrar. Confira o e-mail e as duas confirmações, ou escreva para aspencorp0@gmail.com.');
   } catch (e) {}
 })();

@@ -6,7 +6,7 @@
    O registro apaga sozinho 24 meses depois da inscrição (expirationTtl), como diz a Política de privacidade.
    Configuração: ver docs/lista-de-espera.md. */
 
-var VERSAO_POLITICA = 2; /* 2: a política passou a citar o Turnstile */
+var VERSAO_POLITICA = 3; /* 2: a política passou a citar o Turnstile. 3: duas caixas (aviso com transferência, e 18 anos) */
 var VINTE_QUATRO_MESES = 60 * 60 * 24 * 730;
 var AVISO_PARA_PADRAO = 'aspencorp0@gmail.com';
 var LIMITE_POR_MINUTO = 30;
@@ -16,7 +16,7 @@ var URL_TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 var MSG = {
   ok: 'Cadastro confirmado. Você está na lista de espera e será avisado por e-mail quando a Aspen Key for lançada.',
   email: 'Confira o e-mail: ele precisa ter o formato nome@exemplo.com.',
-  aceites: 'Marque as quatro confirmações para entrar na lista.',
+  aceites: 'Marque as duas confirmações para entrar na lista.',
   origem: 'Não foi possível enviar daqui.',
   muitas: 'Muitas inscrições agora. Tente de novo em um minuto.',
   robo: 'Não conseguimos confirmar que você não é um robô. Tente de novo ou escreva para aspencorp0@gmail.com.',
@@ -134,7 +134,7 @@ export async function onRequestPost(contexto) {
 
   var email = typeof d.email === 'string' ? d.email.trim().toLowerCase() : '';
   if (!emailValido(email)) return terminar({ ok: false, campo: 'email', erro: MSG.email }, 400);
-  if (!marcado(d.aviso) || !marcado(d.maior) || !marcado(d.transferencia) || !marcado(d.privacidade)) return terminar({ ok: false, campo: 'aceites', erro: MSG.aceites }, 400);
+  if (!marcado(d.aviso) || !marcado(d.maior)) return terminar({ ok: false, campo: 'aceites', erro: MSG.aceites }, 400);
 
   var verificado = false;
   if (env.TURNSTILE_SECRET) {
