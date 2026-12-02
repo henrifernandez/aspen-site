@@ -355,7 +355,8 @@
       </div>
       <div class="lista__painel">
         <!-- Formulário próprio: envia para /api/lista (functions/api/lista.js). Funciona sem JavaScript (volta para /?lista=ok#lista). -->
-        <form class="lista__form" id="lista-form" action="/api/lista" method="post" novalidate>
+        <!-- Anti-robô: colar em data-turnstile a chave PUBLICA (site key) do widget do Turnstile. Vazio = desligado. -->
+        <form class="lista__form" id="lista-form" action="/api/lista" method="post" novalidate data-turnstile="0x4AAAAAAGdOvuHfvi0bcVww">
           <div class="campo">
             <label for="lista-email">Seu e-mail</label>
             <input id="lista-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="nome@exemplo.com" aria-describedby="lista-erro-email">
@@ -370,7 +371,10 @@
             <p class="campo__erro" id="lista-erro-aceites" hidden></p>
           </fieldset>
           <div class="lista__isca" aria-hidden="true"><label>Deixe este campo em branco <input type="text" name="site" tabindex="-1" autocomplete="off"></label></div>
+          <div class="lista__robo" id="lista-robo"></div>
           <button type="submit" class="botao botao--petroleo lista__enviar">Quero ser avisado</button>
+          <p class="pequeno lista__robo-aviso" id="lista-robo-aviso" hidden>Para barrar robôs, o formulário usa o Turnstile, da Cloudflare. <a href="privacidade.html#cookies">Saiba mais</a>.</p>
+          <noscript><p class="pequeno lista__robo-aviso">Sem JavaScript? Escreva para <a href="mailto:aspencorp0@gmail.com">aspencorp0@gmail.com</a> para entrar na lista.</p></noscript>
         </form>
         <div class="lista__pronto" id="lista-pronto" hidden tabindex="-1">
           <svg class="lista__visto" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.8 2.8L16.5 9"/></svg>

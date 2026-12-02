@@ -177,6 +177,46 @@
     status.textContent = texto; status.classList.add('lista__status--erro');
   }
 
+  /* Anti-robo (Cloudflare Turnstile). So existe se o formulario tiver a chave publica em data-turnstile.
+     O script de fora carrega apenas quando a pessoa comeca a usar o formulario. */
+  var robo = doc.getElementById('lista-robo'), roboAviso = doc.getElementById('lista-robo-aviso');
+  var codigo = '', widget = null, carregando = false, esperando = null;
+  function chaveRobo() { return form.getAttribute('data-turnstile') || ''; }
+  function responderEspera(erro) { var e = esperando; esperando = null; if (e) e(erro); }
+  function carregarRobo() {
+    if (!chaveRobo() || carregando || widget !== null) return;
+    carregando = true;
+    var s = doc.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true;
+    s.onload = function () {
+      carregando = false;
+      widget = window.turnstile.render(robo, {
+        sitekey: chaveRobo(), language: 'pt-br', theme: 'light', size: form.clientWidth < 300 ? 'compact' : 'flexible', /* a caixa larga exige 300 px */ appearance: 'interaction-only', action: 'lista',
+        callback: function (t) { codigo = t; responderEspera(); },
+        'expired-callback': function () { codigo = ''; },
+        'error-callback': function () { codigo = ''; responderEspera('falhou'); return true; }
+      });
+    };
+    s.onerror = function () { carregando = false; s.remove(); responderEspera('falhou'); };
+    doc.head.appendChild(s);
+  }
+  function obterCodigo() {
+    return new Promise(function (ok, falha) {
+      if (!chaveRobo() || codigo) { ok(codigo); return; }
+      var prazo = setTimeout(function () { responderEspera('demorou'); }, 60000);
+      esperando = function (erro) { clearTimeout(prazo); if (erro) falha(erro); else ok(codigo); };
+      carregarRobo();
+    });
+  }
+  function renovarCodigo() { /* cada codigo vale para um envio so */
+    codigo = '';
+    if (widget !== null && window.turnstile) window.turnstile.reset(widget);
+  }
+  if (roboAviso && chaveRobo()) roboAviso.hidden = false;
+  form.addEventListener('focusin', carregarRobo);
+  form.addEventListener('pointerdown', carregarRobo);
+
   function validar() {
     limparErros();
     var ok = true, primeiro = null;
@@ -196,11 +236,21 @@
     ev.preventDefault();
     if (!validar()) return;
     botao.disabled = true; botao.textContent = 'Enviando...';
+    if (chaveRobo() && !codigo) status.textContent = 'Confirmando que você não é um robô. Se aparecer uma caixa, marque para continuar.';
+    obterCodigo().then(enviar, function () {
+      botao.disabled = false; botao.textContent = rotuloBotao;
+      falhou('Não conseguimos confirmar que você não é um robô. Tente de novo ou escreva para aspencorp0@gmail.com.');
+      renovarCodigo();
+    });
+  });
+
+  function enviar(codigoRobo) {
+    status.textContent = '';
     var controle = window.AbortController ? new AbortController() : null;
     var prazo = setTimeout(function () { if (controle) controle.abort(); }, 15000);
     var dados = {
       email: campoEmail.value.trim(), aviso: caixas[0].checked, maior: caixas[1].checked, transferencia: caixas[2].checked, privacidade: caixas[3].checked,
-      site: form.elements.site.value
+      site: form.elements.site.value, turnstile: codigoRobo || undefined
     };
     fetch(form.getAttribute('action'), {
       method: 'POST',
@@ -218,8 +268,9 @@
       falhou('Sem conexão com o servidor. Confira a internet e tente de novo, ou escreva para aspencorp0@gmail.com.');
     }).then(function () {
       clearTimeout(prazo); botao.disabled = false; botao.textContent = rotuloBotao;
+      renovarCodigo();
     });
-  });
+  }
 
   [campoEmail].concat(caixas).forEach(function (c) {
     c.addEventListener('input', function () {
